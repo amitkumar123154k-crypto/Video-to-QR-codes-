@@ -1,0 +1,23 @@
+{
+  "entities": {
+    "Video": {
+      "title": "Video",
+      "description": "Information about a shared video and its protection.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "url": { "type": "string", "description": "The URL of the video (YouTube, Vimeo, etc.)" },
+        "password": { "type": "string", "description": "The password required to view the video" },
+        "title": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["url", "password", "createdAt"]
+    }
+  },
+  "firestore": {
+    "videos/{videoId}": {
+      "schema": "Video",
+      "description": "Collection of password-protected video links."
+    }
+  }
+}

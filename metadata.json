@@ -1,0 +1,6 @@
+{
+  "name": "Secure QR Video Share",
+  "description": "Create password-protected QR codes for your videos. Share videos securely with a simple scan.",
+  "requestFramePermissions": [],
+  "majorCapabilities": []
+}

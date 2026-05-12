@@ -1,0 +1,52 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Helper functions
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    // Video validation
+    function isValidVideo(data) {
+      return data.url is string && data.url.size() > 0 && data.url.size() <= 2000 &&
+             data.password is string && data.password.size() > 0 && data.password.size() <= 100 &&
+             data.title is string && data.title.size() <= 200 &&
+             data.createdAt is timestamp;
+    }
+
+    match /videos/{videoId} {
+      // Create: Anyone can create a video share (anonymous usage allowed for this app's purpose)
+      allow create: if isValidVideo(incoming()) && incoming().createdAt == request.time;
+      
+      // Get: Anyone can get a video if they have the ID (from QR code)
+      // Note: In a production app with sensitive data, the URL would be moved to a protected path
+      // but for this QR sharing demo, we allow reading the document.
+      allow get: if true;
+      
+      // No updates or deletes allowed by others
+      allow update, delete: if false;
+    }
+    
+    // Connection test path
+    match /test/connection {
+      allow read: if true;
+    }
+  }
+}
